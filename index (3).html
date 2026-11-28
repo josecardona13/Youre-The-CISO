@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>You're the CISO</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+/*
+VOICE: dramatic, quick, funny; a breach unfolding over one long night and week
+IDEA: an incident war room: threat map, stolen-records counter, villain feed, then real hands-on work
+PICTURE: a live world map with attack lines into Miami, a climbing counter, and Glitch's face reacting
+COLOUR and TYPE: deep plum night, warm sand cards, coral threat, teal good, sun gold; Chakra Petch + IBM Plex
+LAYOUT: war room band on top, task card below with big touch targets; stacks on a phone
+*/
+:root{color-scheme:dark;--bg:#22172b;--bg2:#2e2039;--bg3:#170f1d;--card:#f6eee2;--cink:#1d1621;--ink:#f6eee2;--mute:#c4b3cf;--coral:#ff6b57;--teal:#19b3a6;--sun:#ffc35c;--line:#e0d3c3}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 85% -10%,#4a2a4f 0,transparent 60%),var(--bg);color:var(--ink);font:17px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(14px,2.5vw,32px) max(4vw,14px) 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.brand{font:700 20px/1.1 "Chakra Petch",sans-serif}.brand b{color:var(--sun)}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.step{font-size:14px;color:var(--mute)}
+.chip{all:unset;cursor:pointer;background:var(--bg2);border-radius:10px;padding:8px 12px;font-size:14px}
+.chip:focus-visible{outline:3px solid var(--sun)}
+.room{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.panel{background:var(--bg3);border:1px solid #ffffff14;border-radius:16px;overflow:hidden;position:relative}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 14px;font-size:14px;color:var(--mute);border-bottom:1px solid #ffffff10}
+.live{display:flex;align-items:center;gap:6px;color:var(--coral);font-weight:600}
+.live i{width:9px;height:9px;border-radius:50%;background:var(--coral);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.clock{font:500 17px "IBM Plex Mono",monospace;color:var(--sun);white-space:nowrap}
+.mapbox{position:relative}
+#map{display:block;width:100%;height:auto}
+.stolen{position:absolute;left:12px;bottom:10px;background:#170f1dd9;border:1px solid #ff6b5755;border-radius:10px;padding:6px 10px}
+.stolen small{display:block;font-size:12px;color:var(--mute)}
+.stolen b{font:700 22px "IBM Plex Mono",monospace;color:var(--coral)}
+.stolen.on b{animation:blink .6s infinite}
+.land{fill:#3b2a47;stroke:#5a4568;stroke-width:.4}
+.grid line{stroke:#ffffff0c;stroke-width:.3}
+.city{font:600 8px "IBM Plex Sans",sans-serif;fill:#f6eee2}
+.arc{fill:none;stroke-width:1.4;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.attack{stroke:var(--coral)}.trace{stroke:var(--sun)}.ally{stroke:var(--teal)}
+.blocked .arc{stroke:var(--teal);opacity:.5}
+.ping{animation:ping 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(2.6);opacity:0}}
+.gbody{padding:14px;display:flex;flex-direction:column;align-items:center;gap:10px}
+#face{width:150px;height:150px}
+#face .eyes{transform-box:fill-box;transform-origin:center;animation:eb 5s infinite}
+@keyframes eb{0%,93%,100%{transform:none}95%{transform:scaleY(.1)}}
+#face .glow{animation:gf 2.4s infinite}
+@keyframes gf{0%,100%{opacity:1}40%{opacity:.75}45%{opacity:.95}70%{opacity:.8}}
+#face{animation:jit 4s steps(1) infinite}
+#face.bounce{animation:bounce .5s,jit 4s steps(1) .5s infinite}
+@keyframes jit{0%,91%,100%{transform:none;filter:none}92%{transform:translate(-3px,1px);filter:drop-shadow(3px 0 #19b3a6) drop-shadow(-3px 0 #ff6b57)}94%{transform:translate(2px,-1px) skewX(-6deg);filter:drop-shadow(-2px 0 #19b3a6)}96%{transform:translate(-1px,0);filter:none}}
+@keyframes bounce{40%{transform:translateY(-10px) rotate(-4deg)}}
+.gname{font:700 16px "Chakra Petch";color:var(--coral)}
+.gmsg{background:#2e2039;border-radius:14px 14px 14px 4px;padding:10px 12px;font:500 15px/1.45 "IBM Plex Mono",monospace;min-height:66px;width:100%}
+.gmsg::after{content:"▍";color:var(--coral);animation:blink .8s infinite}
+.ticker{display:flex;background:var(--coral);color:#fff;border-radius:12px;overflow:hidden;margin-bottom:12px;font-weight:600}
+.ticker .tag{flex:none;background:#1d1621;padding:9px 14px;font:700 15px "Chakra Petch";white-space:nowrap}
+.tk{overflow:hidden;flex:1;display:flex;align-items:center}
+.tk span{white-space:nowrap;padding-left:100%;animation:scroll 22s linear infinite;font-size:16px}
+@keyframes scroll{to{transform:translateX(-100%)}}
+.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.m{background:var(--bg2);border-radius:12px;padding:10px 12px}
+.m .lab{display:flex;justify-content:space-between;font-size:14px;color:var(--mute)}
+.m .lab span:last-child{font-family:"IBM Plex Mono",monospace;color:var(--ink)}
+.bar{height:10px;border-radius:6px;background:#00000055;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .6s ease,background .6s}
+.m.hit{animation:shake .45s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.stage{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:14px}
+.badge{width:84px;height:84px;border-radius:20px;background:var(--sun);color:var(--cink);display:grid;place-items:center;box-shadow:0 10px 30px #0006}
+.badge svg{width:50px;height:50px}
+h1{font:700 clamp(28px,4.6vw,44px)/1.05 "Chakra Petch",sans-serif;margin:2px 0 0;text-wrap:balance}
+.timer{text-align:right}
+.timer b{display:block;font:700 34px "IBM Plex Mono",monospace;color:var(--sun);line-height:1}
+.timer.low b{color:var(--coral);animation:blink .5s infinite}
+.timer .chip{margin-top:6px;font-size:13px;padding:6px 10px}
+.tbar{height:6px;background:#00000055;border-radius:4px;overflow:hidden;margin:-4px 0 14px}
+.tbar i{display:block;height:100%;background:var(--sun);transition:width 1s linear}
+.card{background:var(--card);color:var(--cink);border-radius:18px;padding:clamp(16px,3vw,28px);box-shadow:0 18px 50px #0007}
+.card p{margin:0 0 12px}
+.sit{font-size:clamp(17px,2.2vw,20px)}
+.do{font:700 18px "Chakra Petch";margin:16px 0 8px}
+.note{background:#fff4dc;border:2px dashed #e6c98f;border-radius:12px;padding:10px 14px;font-size:15px;margin-bottom:12px}
+.note b{font-family:"Chakra Petch"}
+.logs{display:grid;gap:8px}
+.lg{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:62px minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.5fr);gap:10px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;min-height:48px}
+.lg .t{font-family:"IBM Plex Mono";color:#5a4b62}
+.lg .u{font-weight:600;font-family:"IBM Plex Mono"}
+.lg:hover{border-color:var(--cink)}
+.lg:focus-visible,.spot:focus-visible,.pc:focus-visible,.slotopt:focus-visible,.opt:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.lg.on{border-color:var(--coral);background:#ffe9e4}
+.lg.on .u::before{content:"🚩 "}
+.lg.r-good{border-color:var(--teal);background:#e3f6f3}.lg.r-miss{border-color:var(--coral);border-style:dashed}.lg.r-fp{border-color:var(--sun);background:#fff4dc}
+.lh{display:grid;grid-template-columns:62px minmax(0,.9fr) minmax(0,1.3fr) minmax(0,1.1fr) minmax(0,1.5fr);gap:10px;font-size:13px;color:#5a4b62;padding:0 14px}
+.email{background:#fff;border:2px solid var(--line);border-radius:14px;overflow:hidden;font-size:16px}
+.eh{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;gap:4px}
+.eb{padding:14px 16px}
+.spot{cursor:pointer;border-radius:6px;padding:1px 3px;border-bottom:2px dotted #b9a7c2;transition:background .15s}
+.spot:hover{background:#f6eee2}
+.spot.hit{background:#ffd5cc;border-bottom-color:var(--coral)}
+.spot.miss{background:#e9e4ee;border-bottom-color:#999;text-decoration:line-through}
+.fakebtn{display:inline-block;background:#2a6be0;color:#fff;border-radius:8px;padding:8px 14px;margin:6px 0;border-bottom:0}
+.found{font:500 15px "IBM Plex Mono";margin:10px 0}
+.opts{display:grid;gap:10px;margin-top:8px}
+.opt{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:flex-start;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:52px;font-size:17px;line-height:1.4}
+.opt:hover{border-color:var(--cink)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:8px;background:var(--cink);color:var(--card);display:grid;place-items:center;font:700 15px "Chakra Petch"}
+.opt.sel{border-color:var(--cink);background:#efe5f5}
+.opt.best{border-color:var(--teal);background:#e3f6f3}.opt.bad{border-color:var(--coral);background:#ffe9e4}.opt.ok{border-color:var(--sun);background:#fff4dc}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-height:96px}
+.pc:hover{border-color:var(--cink)}
+.pc b{font-family:"Chakra Petch";font-size:17px}
+.pc small{font-size:14px;color:#5a4b62}
+.pc .cost{font:500 14px "IBM Plex Mono";color:var(--cink);margin-top:auto}
+.pc.on{border-color:var(--teal);background:#e3f6f3}
+.pc.lock{cursor:not-allowed;opacity:.5;background:#eee}
+.pc.over{animation:shake .35s}
+.hours{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;background:var(--cink);color:var(--card);border-radius:12px;padding:10px 14px;margin:12px 0 4px;font-size:16px}
+.hours b{font:700 20px "IBM Plex Mono"}
+.hbar{flex-basis:100%;height:8px;background:#ffffff22;border-radius:4px;overflow:hidden}
+.hbar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.slots{display:grid;gap:14px}
+.slot h4{margin:0 0 6px;font:700 16px "Chakra Petch"}
+.slotopts{display:grid;gap:6px}
+.slotopt{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;min-height:44px}
+.slotopt:hover{border-color:var(--cink)}
+.slotopt.on{border-color:var(--cink);background:#efe5f5}
+.post{background:#111;color:#fff;border-radius:16px;padding:14px 16px;margin-top:14px}
+.post .ph{display:flex;gap:10px;align-items:center;margin-bottom:8px;font-weight:600}
+.post .ph i{width:34px;height:34px;border-radius:50%;background:var(--coral);display:grid;place-items:center;font:700 14px "Chakra Petch";font-style:normal}
+.post p{margin:0;font-size:16px;line-height:1.5;min-height:48px;color:#eee}
+.post .empty{color:#777}
+.ceo{display:flex;gap:12px;align-items:flex-start;background:#1d16210d;border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ceo i{flex:none;width:38px;height:38px;border-radius:50%;background:var(--sun);display:grid;place-items:center;font:700 15px "Chakra Petch";font-style:normal}
+.go{all:unset;box-sizing:border-box;cursor:pointer;background:var(--coral);color:#fff;font:700 18px "Chakra Petch";padding:12px 22px;border-radius:12px;min-height:48px}
+.go:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go[disabled]{opacity:.4;cursor:not-allowed}
+.go.dark{background:var(--cink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.res{margin-top:18px;border-top:2px dashed #d9cbb9;padding-top:16px;display:none}
+.res.on{display:block;animation:rise .4s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.verdict{font:700 24px "Chakra Petch";margin-bottom:6px}
+.v-best{color:#0d8378}.v-ok{color:#a86d00}.v-bad{color:#d23d29}
+.why p{margin:0 0 8px}
+.carry{background:var(--cink);color:var(--card);border-radius:12px;padding:10px 14px;font-size:15px;margin:10px 0}
+.carry b{color:var(--sun);font-family:"Chakra Petch"}
+.fx{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 12px}
+.fx span{font:500 14px "IBM Plex Mono",monospace;padding:3px 9px;border-radius:999px;background:#1d16210f;white-space:nowrap}
+.fx .up{color:#0d8378}.fx .dn{color:#d23d29}
+.feed{background:#111;color:#fff;border-radius:14px;padding:12px 14px;margin:12px 0}
+.feed .fh{font-size:13px;color:#aaa;margin-bottom:8px}
+.cm{display:flex;gap:10px;align-items:flex-start;margin-bottom:8px;opacity:0;transform:translateY(10px);animation:cin .4s ease-out forwards}
+@keyframes cin{to{opacity:1;transform:none}}
+.cm .pf{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px "Chakra Petch";color:#111}
+.cm b{font-size:13px;color:#bbb;font-weight:500;display:block}
+.cm span{font-size:15px}
+.job{background:#1d16210a;border-radius:12px;padding:12px 14px;font-size:16px}
+.job b{display:block;font-family:"Chakra Petch";font-size:17px;margin-bottom:2px}
+.ask{margin-top:10px;font-size:16px;color:#5a4b62}.ask b{color:var(--cink)}
+.hide{display:none!important}
+.brief .kick{font-size:14px;color:#5a4b62;margin-bottom:4px}
+.brief h2{font:700 clamp(24px,3.6vw,32px)/1.1 "Chakra Petch";margin:0 0 10px}
+.bsteps{display:grid;gap:8px;margin:14px 0;padding:0;list-style:none;counter-reset:s}
+.bsteps li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 14px;font-size:17px;counter-increment:s}
+.bsteps li::before{content:counter(s);flex:none;width:28px;height:28px;border-radius:8px;background:var(--cink);color:var(--card);display:grid;place-items:center;font:700 15px "Chakra Petch"}
+.bmeta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.bmeta span{background:var(--cink);color:var(--card);border-radius:999px;padding:4px 12px;font:500 14px "IBM Plex Mono";white-space:nowrap}
+.bwatch{background:#fff4dc;border:2px dashed #e6c98f;border-radius:12px;padding:10px 14px;font-size:16px}
+.intro h1{font-size:clamp(34px,6vw,58px);color:var(--cink)}
+.cast{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 6px}
+.cast div{background:var(--bg2);border-radius:14px;padding:12px 8px;text-align:center;font-size:14px;color:var(--mute)}
+.cast svg{width:34px;height:34px;color:var(--sun);display:block;margin:0 auto 6px}
+.tip{font-size:14px;color:var(--mute);margin-top:14px}
+.tip kbd{font-family:"IBM Plex Mono";background:var(--bg2);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.rank{font:700 clamp(30px,5vw,46px)/1.05 "Chakra Petch";margin:4px 0 8px}
+.report{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.report div{background:#1d16210d;border-radius:12px;padding:10px 12px}
+.report small{display:block;font-size:13px;color:#5a4b62}
+.report b{font:700 24px "IBM Plex Mono";white-space:nowrap}
+.tl{display:grid;gap:8px;margin:12px 0}
+.tl div{display:flex;gap:10px;align-items:baseline;font-size:16px}
+.dot{flex:none;width:12px;height:12px;border-radius:50%}
+.vote{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px;margin-top:10px}
+.vote button{all:unset;box-sizing:border-box;cursor:pointer;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;display:flex;justify-content:space-between;gap:8px;min-height:48px;align-items:center}
+.vote button:focus-visible{outline:3px solid var(--sun)}
+.vote button b{font-family:"IBM Plex Mono";background:var(--cink);color:var(--card);border-radius:8px;padding:2px 8px}
+.modal{position:fixed;inset:0;background:#0d0811ee;display:grid;place-items:center;z-index:20;padding:20px}
+.mbox{background:var(--card);color:var(--cink);border-radius:20px;padding:28px;text-align:center;max-width:520px;width:100%}
+.mbox h2{font:700 32px "Chakra Petch";margin:0 0 6px}
+#qr{display:grid;place-items:center;margin:16px auto;background:#fff;padding:14px;border-radius:14px;width:max-content}
+.url{font:500 14px "IBM Plex Mono";overflow-wrap:anywhere;color:#5a4b62}
+#flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:9}
+#flash.bad{animation:fl 1s ease-out;background:radial-gradient(circle,transparent 40%,#ff2d1fcc)}
+#flash.best{animation:fl 1s ease-out;background:radial-gradient(circle,transparent 50%,#19b3a699)}
+#flash.alarm{animation:alarm 1.6s ease-out;background:radial-gradient(circle,transparent 35%,#ff2d1faa)}
+@keyframes fl{20%{opacity:1}to{opacity:0}}
+@keyframes alarm{10%,40%,70%{opacity:1}25%,55%,to{opacity:0}}
+@media(max-width:760px){.room{grid-template-columns:1fr}.gbody{flex-direction:row;align-items:flex-start}#face{width:84px;height:84px;flex:none}.gname{display:none}
+ .lh{display:none}.lg{grid-template-columns:62px minmax(0,1fr);row-gap:2px}.lg span:nth-child(n+3){grid-column:2}}
+@media(max-width:600px){.stage{grid-template-columns:auto minmax(0,1fr)}.timer{grid-column:1/-1;text-align:left;display:flex;gap:12px;align-items:center}.timer .chip{margin:0}.badge{width:60px;height:60px;border-radius:14px}.badge svg{width:36px;height:36px}.cast{grid-template-columns:repeat(3,minmax(0,1fr))}.report{grid-template-columns:1fr}.stolen b{font-size:17px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.arc{stroke-dashoffset:0}.tk span{padding-left:0;white-space:normal}.cm{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="flash"></div>
+<div class="wrap">
+  <header>
+    <div class="brand">You're the <b>CISO</b></div>
+    <div class="hr"><span class="step" id="prog">Fictional scenario for class use</span><button class="chip" id="phones">Play on phones</button><button class="chip" id="mute">Sound on</button></div>
+  </header>
+
+  <div class="room">
+    <div class="panel">
+      <div class="ptop"><span class="live"><i></i>WaveTix threat map</span><span class="clock" id="clock">Tue 03:11:48 AM</span></div>
+      <div class="mapbox">
+        <svg id="map" viewBox="0 12 360 136" role="img" aria-label="World map showing connections into WaveTix in Miami"></svg>
+        <div class="stolen" id="stolenBox"><small>Fan records stolen</small><b id="stolen">40,000</b></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="ptop"><span>Incoming message</span><span>encrypted</span></div>
+      <div class="gbody">
+        <svg id="face" viewBox="0 0 140 140" aria-hidden="true"></svg>
+        <div style="width:100%"><div class="gname">Glitch</div><div class="gmsg" id="gmsg"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="ticker"><span class="tag">BREAKING</span><div class="tk"><span id="tick">Sunset Fest tickets go on sale at 10 AM on WaveTix. Fans expected to crash the app.</span></div></div>
+  <div class="meters" id="meters"></div>
+
+  <section id="intro" class="intro">
+    <div class="card">
+      <p class="step" style="color:#5a4b62">Case file: WaveTix breach</p>
+      <h1>Someone just broke into WaveTix.</h1>
+      <p class="sit">WaveTix is the app selling tickets to Sunset Fest in Miami. Two million fans have accounts, and the big ticket drop is at 10 AM. It's 3:12 in the morning, and the hacker is stealing fan records right now.</p>
+      <p class="sit">You'll work this case as five different cybersecurity jobs. Every stage is real work on a clock, and every mistake follows you to the next stage. Watch the stolen-records counter. It doesn't stop until you stop it.</p>
+      <div class="row"><button class="go" id="begin">Start the shift</button><button class="go dark" id="phones2">Students: play on your phones</button></div>
+    </div>
+    <div class="cast" id="cast"></div>
+    <p class="tip">Running it on a projector? Let the class shout out answers while you click. <kbd>P</kbd> pauses the timer, <kbd>Enter</kbd> moves on, <kbd>M</kbd> mutes.</p>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="stage">
+      <div class="badge" id="badge"></div>
+      <div><div class="step" id="stepn"></div><h1 id="role"></h1></div>
+      <div class="timer" id="timerBox"><b id="tleft">1:30</b><button class="chip" id="pause">Pause</button></div>
+    </div>
+    <div class="tbar"><i id="tbar" style="width:100%"></i></div>
+    <div class="card">
+      <div id="task"></div>
+      <div class="res" id="res">
+        <div class="verdict" id="verdict"></div>
+        <div class="why" id="why"></div>
+        <div class="fx" id="fx"></div>
+        <div class="feed"><div class="fh">Comments on the viral WaveTix video</div><div id="cms"></div></div>
+        <div class="job" id="job"></div>
+        <p class="ask" id="ask"></p>
+        <div class="row"><button class="go" id="next">Next</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="end" class="hide">
+    <div class="card">
+      <p class="step" style="color:#5a4b62">Incident report: WaveTix breach</p>
+      <div class="rank" id="rank"></div>
+      <p id="rankTxt"></p>
+      <div class="report" id="report"></div>
+      <div class="tl" id="tl"></div>
+      <div class="job"><b>How it really started</b>One employee typed a password into a fake "payroll update" page, and the admin account had no two-step login (MFA). That's it. Most real breaches start this small. Turn on two-step login for your own accounts tonight.</div>
+      <p style="margin:18px 0 4px"><b>Class vote: which job would you want?</b> Tap to count hands.</p>
+      <div class="vote" id="vote"></div>
+      <div class="row"><button class="go" id="again">Run it back</button></div>
+    </div>
+  </section>
+</div>
+
+<div class="modal hide" id="qrModal">
+  <div class="mbox">
+    <h2>Play along</h2>
+    <p>Scan to run the same case on your own phone. Same choices, same clock, your own score.</p>
+    <div id="qr"></div>
+    <p class="url" id="qrUrl"></p>
+    <button class="go" id="qrClose">Close</button>
+  </div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('en-US');
+const SHARE_URL=/^https?:$/.test(location.protocol)&&!/claude|anthropic|usercontent/.test(location.hostname)?location.href.split('#')[0]:'https://claude.ai/artifact/UBYKkVUXwPPY8RBfBEXVRU';
+const IC={
+ analyst:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M7 12l3-3 2 2 4-4"/></svg>',
+ hacker:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M9 11h4M11 9v4"/></svg>',
+ ir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+ comms:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>',
+ ciso:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8l4 3 5-6 5 6 4-3-2 10H5z"/><path d="M6 21h12"/></svg>'
+};
+/* ---------- map ---------- */
+const LAND=[
+[[-168,66],[-156,71],[-125,70],[-95,72],[-80,73],[-62,60],[-55,52],[-66,45],[-70,41],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,22],[-92,18],[-87,21],[-88,15],[-83,10],[-79,8],[-85,11],[-92,15],[-105,20],[-112,29],[-117,32],[-124,40],[-124,48],[-135,58],[-150,60],[-165,60]],
+[[-79,8],[-72,12],[-62,10],[-50,0],[-35,-5],[-39,-15],[-48,-26],[-58,-35],[-65,-42],[-68,-52],[-73,-50],[-73,-40],[-71,-30],[-70,-18],[-77,-12],[-81,-5],[-80,0]],
+[[-10,36],[-9,43],[-2,44],[-5,48],[2,51],[8,54],[10,58],[5,62],[15,69],[30,71],[45,68],[60,70],[80,73],[100,77],[120,73],[140,72],[160,70],[180,66],[175,62],[160,58],[155,50],[140,46],[135,35],[128,35],[122,40],[120,31],[110,20],[106,10],[100,13],[98,8],[100,3],[95,15],[90,22],[80,15],[77,8],[72,20],[66,25],[57,25],[52,27],[56,18],[44,12],[35,28],[33,31],[35,36],[27,37],[22,40],[18,40],[12,44],[15,38],[8,44],[3,43],[-1,37]],
+[[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[20,32],[32,31],[35,25],[43,12],[51,12],[40,-2],[40,-15],[35,-25],[27,-34],[18,-34],[12,-18],[13,-6],[9,4],[-5,5],[-15,10]],
+[[114,-22],[122,-18],[130,-12],[137,-12],[142,-11],[146,-19],[153,-25],[150,-37],[140,-38],[132,-32],[115,-34]],
+[[-50,60],[-40,65],[-20,70],[-20,80],[-60,82],[-70,77],[-55,68]],
+[[-5,50],[1,51],[-2,56],[-5,58],[-6,55]],
+[[130,31],[140,35],[142,41],[140,41],[136,35]]];
+const C={Miami:[-80.2,25.8],Frankfurt:[8.7,50.1],'São Paulo':[-46.6,-23.5],Singapore:[103.8,1.3],Bucharest:[26.1,44.4],Toronto:[-79.4,43.7],Tokyo:[139.7,35.7],Sydney:[151.2,-33.9],Lagos:[3.4,6.5],'Washington DC':[-77,38.9],'New York':[-74,40.7],'Los Angeles':[-118.2,34],Chicago:[-87.6,41.9],Houston:[-95.4,29.8],Atlanta:[-84.4,33.7],Seattle:[-122.3,47.6],Denver:[-105,39.7],Phoenix:[-112,33.4],'Mexico City':[-99.1,19.4],London:[-.1,51.5],'Cancún':[-86.8,21.2]};
+const P=([lo,la])=>[lo+180,90-la];
+function baseMap(){
+  let g='<g class="grid">';for(let x=0;x<=360;x+=20)g+=`<line x1="${x}" y1="0" x2="${x}" y2="180"/>`;for(let y=0;y<=180;y+=20)g+=`<line x1="0" y1="${y}" x2="360" y2="${y}"/>`;g+='</g>';
+  const land=LAND.map(p=>`<polygon class="land" points="${p.map(c=>P(c).join(',')).join(' ')}"/>`).join('');
+  const [mx,my]=P(C.Miami);
+  $('map').innerHTML=g+land+`<g id="arcs"></g><circle cx="${mx}" cy="${my}" r="3" fill="var(--sun)"/><circle class="ping" cx="${mx}" cy="${my}" r="3" fill="none" stroke="var(--sun)" stroke-width="1"/><text class="city" x="${mx+5}" y="${my+3}">WaveTix HQ, Miami</text>`;
+}
+function arc(from,kind,label,delay){
+  const [x1,y1]=P(C[from]),[x2,y2]=P(C.Miami),d=Math.hypot(x2-x1,y2-y1);
+  const path=`M${x1},${y1} Q${(x1+x2)/2},${Math.min(y1,y2)-d*.3} ${x2},${y2}`,col=kind==='attack'?'var(--coral)':kind==='trace'?'var(--sun)':'var(--teal)';
+  return `<g><path class="arc ${kind}" d="${path}" pathLength="1" style="animation-delay:${delay}s"/><circle r="1.6" fill="${col}"><animateMotion dur="1.8s" begin="${delay}s" repeatCount="indefinite" path="${path}"/></circle><circle cx="${x1}" cy="${y1}" r="2.2" fill="${col}"/><circle class="ping" cx="${x1}" cy="${y1}" r="2.2" fill="none" stroke="${col}" stroke-width=".8"/>${label?`<text class="city" x="${x1>310?x1-4:x1+4}" y="${y1-4}" text-anchor="${x1>310?'end':'start'}">${label}</text>`:''}</g>`;
+}
+const drawArcs=(list,cls)=>{const a=$('arcs');a.setAttribute('class',cls||'');a.innerHTML=list.map(([c,k,l],n)=>arc(c,k,l===undefined?c:l,n*.35)).join('')};
+const addArcs=list=>$('arcs').insertAdjacentHTML('beforeend',list.map(([c,k,l],n)=>arc(c,k,l===undefined?c:l,n*.3)).join(''));
+/* ---------- glitch ---------- */
+function face(mood){
+  const G='#ff5a45';
+  const e={smug:`<path d="M51 65 L63 68 M77 68 L89 65" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/><circle cx="58" cy="67" r="1.6" fill="#ffe1d9"/><circle cx="82" cy="67" r="1.6" fill="#ffe1d9"/>`,
+   mad:`<path d="M50 58 L63 66 M90 58 L77 66" stroke="${G}" stroke-width="5" stroke-linecap="round"/><path d="M53 68 L62 70 M78 70 L87 68" stroke="${G}" stroke-width="3" stroke-linecap="round"/>`,
+   laugh:`<path d="M50 68 Q57 58 64 68 M76 68 Q83 58 90 68" stroke="${G}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`,
+   nervous:`<circle cx="57" cy="66" r="5.5" fill="none" stroke="${G}" stroke-width="2.5"/><circle cx="83" cy="66" r="5.5" fill="none" stroke="${G}" stroke-width="2.5"/><circle cx="57" cy="66" r="2" fill="#ffe1d9"/><circle cx="83" cy="66" r="2" fill="#ffe1d9"/>`}[mood];
+  const mo={smug:`<path d="M60 88 Q70 92 81 83" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   mad:`<path d="M60 90 Q70 83 80 90" stroke="${G}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+   laugh:`<path d="M58 82 H82 Q79 97 70 97 Q61 97 58 82Z" fill="${G}"/><path d="M61 83 H79" stroke="#ffe1d9" stroke-width="2"/>`,
+   nervous:`<path d="M58 88 l4-3 4 3 4-3 4 3 4-3 4 3" stroke="${G}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`}[mood];
+  const sweat=mood==='nervous'?'<path d="M100 50q6 9 0 14q-6-5 0-14z" fill="#7fd3ff"/>':'';
+  const col=(x,d,s)=>`<text x="${x}" font-family="IBM Plex Mono,monospace" font-size="7" fill="${G}" opacity=".22">${s.split('').map((c,n)=>`<tspan x="${x}" dy="${n?8:0}">${c}</tspan>`).join('')}<animateTransform attributeName="transform" type="translate" from="0 ${-40-d}" to="0 ${60-d}" dur="${3+d/10}s" repeatCount="indefinite"/></text>`;
+  $('face').innerHTML=`<defs>
+  <filter id="gw" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="hd" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#57406a"/><stop offset=".55" stop-color="#33243f"/><stop offset="1" stop-color="#1a1220"/></linearGradient>
+  <linearGradient id="bd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a4a"/><stop offset="1" stop-color="#18111d"/></linearGradient>
+  <radialGradient id="scr" cx=".5" cy="1" r=".8"><stop offset="0" stop-color="#ff5a4570"/><stop offset="1" stop-color="#ff5a4500"/></radialGradient>
+  <radialGradient id="bk" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#ff5a4526"/><stop offset="1" stop-color="#ff5a4500"/></radialGradient>
+  <clipPath id="op"><path d="M70 28 C47 28 36 47 36 68 C36 90 50 104 70 104 C90 104 104 90 104 68 C104 47 93 28 70 28Z"/></clipPath></defs>
+  <circle cx="70" cy="64" r="66" fill="url(#bk)"/>
+  <path d="M4 140 C8 114 30 104 48 101 L92 101 C110 104 132 114 136 140Z" fill="url(#bd)"/>
+  <path d="M58 101 L70 140 L82 101" fill="#120c16" opacity=".6"/>
+  <path d="M70 8 C36 8 18 36 18 68 C18 88 22 102 32 112 L108 112 C118 102 122 88 122 68 C122 36 104 8 70 8Z" fill="url(#hd)"/>
+  <path d="M70 9 C68 18 68 24 70 28" stroke="#6b5480" stroke-width="1.4" fill="none"/>
+  <path d="M31 46 C24 68 26 92 38 110 M109 46 C116 68 114 92 102 110" stroke="#0007" stroke-width="7" fill="none" stroke-linecap="round"/>
+  <path d="M42 20 C33 28 27 38 24 50" stroke="#ffffff1f" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M70 28 C47 28 36 47 36 68 C36 90 50 104 70 104 C90 104 104 90 104 68 C104 47 93 28 70 28Z" fill="#07040a" stroke="#6b5480" stroke-width="3"/>
+  <g clip-path="url(#op)">${col(44,0,'1001101')}${col(56,14,'0110010')}${col(70,6,'1011100')}${col(84,20,'0100111')}${col(96,9,'1101001')}
+  <path d="M38 40 C50 30 90 30 102 40 L102 52 C88 44 52 44 38 52Z" fill="#000" opacity=".6"/></g>
+  <g filter="url(#gw)"><g class="eyes">${e}</g>${mo}</g>${sweat}
+  <path d="M57 104 L54 122 M83 104 L86 122" stroke="#d9c8e3" stroke-width="2.2" stroke-linecap="round"/><rect x="51.5" y="121" width="5" height="7" rx="1.5" fill="#8a7698"/><rect x="83.5" y="121" width="5" height="7" rx="1.5" fill="#8a7698"/>
+  <ellipse class="glow" cx="70" cy="112" rx="52" ry="26" fill="url(#scr)"/>
+  <path d="M30 116 H110 L116 140 H24Z" fill="#1d1621" stroke="#3b2a47"/>
+  <path d="M32 116 H108" stroke="${G}" stroke-width="1.6" filter="url(#gw)" class="glow"/>
+  <text x="70" y="132" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-size="9" font-weight="600" fill="${G}" opacity=".85">&lt;/&gt;</text>
+  <path d="M30 116 q-6 2 -6 8 q8 2 14 -4 z M110 116 q6 2 6 8 q-8 2 -14 -4 z" fill="#2a1f33"/>`;
+  const f=$('face');f.classList.remove('bounce');void f.offsetWidth;f.classList.add('bounce');
+}
+let typeT;
+function say(txt,mood){face(mood||'smug');clearInterval(typeT);const el=$('gmsg');el.textContent='';let n=0;typeT=setInterval(()=>{el.textContent=txt.slice(0,++n);if(n%2===0)snd('type');if(n>=txt.length)clearInterval(typeT)},28)}
+/* ---------- sound ---------- */
+let ac=null,muted=false;
+function snd(k){
+  if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const t=ac.currentTime,tone=(f,s,d,type,v)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+s);g.gain.linearRampToValueAtTime(v||.15,t+s+.01);g.gain.exponentialRampToValueAtTime(.001,t+s+d);o.connect(g).connect(ac.destination);o.start(t+s);o.stop(t+s+d+.05)};
+  if(k==='type')tone(1800+Math.random()*400,0,.03,'square',.02);
+  if(k==='tick')tone(1200,0,.05,'square',.05);
+  if(k==='click')tone(700,0,.05,'triangle',.08);
+  if(k==='alarm')for(let n=0;n<3;n++){tone(880,n*.36,.16,'square',.07);tone(660,n*.36+.18,.16,'square',.07)}
+  if(k==='best'){tone(523,0,.2,'triangle');tone(659,.1,.2,'triangle');tone(784,.2,.35,'triangle')}
+  if(k==='ok'){tone(440,0,.2,'triangle');tone(440,.18,.25,'triangle')}
+  if(k==='bad'){tone(150,0,.5,'sawtooth',.12);tone(110,.12,.6,'sawtooth',.1)}
+  if(k==='whoosh'){tone(300,0,.25,'sine',.06);tone(600,.05,.2,'sine',.04)}
+}
+const flash=k=>{const f=$('flash');f.className='';void f.offsetWidth;f.className=k||''};
+const ticker=t=>{const e=$('tick');e.textContent=t;e.style.animation='none';void e.offsetWidth;e.style.animation=''};
+/* ---------- clock, leak, timer ---------- */
+let gsecs=0,clockT,leakRate=0,leakT,tLeft=0,tMax=1,timerT,paused=false,onTimeout=null;
+function setClock(day,h,mi){gsecs=h*3600+mi*60;clockDay=day;drawClock()}
+let clockDay='Tue';
+function drawClock(){const H=Math.floor(gsecs/3600)%24,M=Math.floor(gsecs/60)%60,S=gsecs%60;$('clock').textContent=`${clockDay} ${String((H+11)%12+1).padStart(2,'0')}:${String(M).padStart(2,'0')}:${String(S).padStart(2,'0')} ${H<12?'AM':'PM'}`}
+clockT=setInterval(()=>{if(!paused){gsecs+=$('play').classList.contains('hide')?1:20;drawClock()}},1000);
+leakT=setInterval(()=>{if(!paused&&leakRate>0){st.leaked+=leakRate/4;drawStolen()}},250);
+function drawStolen(){$('stolen').textContent=fmt(st.leaked);$('stolenBox').classList.toggle('on',leakRate>0)}
+function startTimer(sec,cb){tLeft=tMax=sec;onTimeout=cb;drawTimer();clearInterval(timerT);timerT=setInterval(()=>{if(paused)return;tLeft--;drawTimer();if(tLeft<=10&&tLeft>0)snd('tick');if(tLeft<=0){clearInterval(timerT);const f=onTimeout;onTimeout=null;f&&f(true)}},1000)}
+function stopTimer(){clearInterval(timerT);onTimeout=null}
+function drawTimer(){$('tleft').textContent=`${Math.floor(Math.max(0,tLeft)/60)}:${String(Math.max(0,tLeft)%60).padStart(2,'0')}`;$('tbar').style.width=(Math.max(0,tLeft)/tMax*100)+'%';$('timerBox').classList.toggle('low',tLeft<=15)}
+function setPause(v){paused=v;$('pause').textContent=paused?'Resume':'Pause'}
+/* ---------- state ---------- */
+let st,i,done,votes,briefing=false;
+const fresh=()=>({leaked:40000,trust:100,budget:100,foothold:false,ceoLocked:false,backupOff:false,mfaKnown:false,secured:false,delayed:false,shutdown:false,paid:false,log:[]});
+function meters(hit){
+  const M=[['trust','Fan trust'],['budget','Budget left']];
+  $('meters').innerHTML=M.map(([k,l])=>{const v=Math.round(st[k]),c=v>60?'var(--teal)':v>30?'var(--sun)':'var(--coral)';return `<div class="m${hit&&hit[k]<0?' hit':''}"><div class="lab"><span>${l}</span><span>${v}%</span></div><div class="bar"><i style="width:${v}%;background:${c}"></i></div></div>`}).join('');
+}
+const U=[['ticketqueen305','#ffc35c'],['bassdrop_kev','#19b3a6'],['mia.not.mia','#ff9bd2'],['lilgator','#9be37a'],['sunsetfest_mom','#ffb36b'],['broward_bryan','#7fd3ff']];
+const COL={best:'var(--teal)',ok:'var(--sun)',bad:'var(--coral)'};
+const VERD={best:'Strong work.',ok:'Not bad, not great.',bad:'Glitch is laughing.'};
+const MOOD={best:'mad',ok:'nervous',bad:'laugh'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- stages ---------- */
+const LOGS=[
+ ['02:58','j.ortiz','Miami, USA','Office laptop','Logged in',0],
+ ['03:02','m.reyes','Frankfurt, Germany','Unknown Linux PC','Logged in',1],
+ ['03:04','t.nguyen','Miami, USA','Office laptop','Wrong password (1 try)',0],
+ ['03:05','m.reyes','São Paulo, Brazil','Unknown Linux PC','Logged in',1],
+ ['03:07','d.kim','Cancún, Mexico','iPhone','Logged in',0],
+ ['03:09','m.reyes','Singapore','Unknown Linux PC','Exported 40,000 fan records',1],
+ ['03:10','backup-bot','Miami data center','Server','Copied database to backup',0],
+ ['03:11','s.patel','Miami, USA','Office desktop','Logged in',0]];
+const FLAGS=[['sender',1,'Sender is wavetix-hr.co, not wavetix.com'],['subj',1,'Fake urgency in the subject'],['greet',1,'Generic "Dear Employee" greeting'],['threat',1,'Threat: lose your pay if you wait'],['link',1,'Link goes to wavetix-payroll-login.net'],['logo',0,''],['date',0,''],['sign',0,'']];
+const PLAN=[
+ ['kick','Kick out active sessions','Force every logged-in admin to sign out, attacker included.',1],
+ ['reset','Reset all admin passwords','The stolen password stops working.',1],
+ ['mfa','Turn on MFA for every employee','A stolen password alone won\'t get anyone in anymore.',2],
+ ['scan','Full website scan','Check the whole site for old bugs.',3],
+ ['delay','Delay the ticket drop 1 day','Buys you 24 more hours. Fans will be annoyed.',0],
+ ['shut','Shut the whole app down for a week','Maximum safety. Maximum cost.',0]];
+const BUY=[
+ ['mfa','MFA keys for everyone','Physical login keys so stolen passwords are useless.',100],
+ ['train','Phishing training','Teach every employee to spot fake emails.',50],
+ ['soc','24/7 monitoring team','Someone always watching the alerts.',200],
+ ['backup','Better backups','Get data back fast after an attack.',100],
+ ['office','Fancy new office','Rooftop lounge and a smoothie bar.',250],
+ ['hackback','Hire hackers to attack Glitch','Get revenge.',150]];
+const STAGES=[
+ {ic:'analyst',role:'Security Analyst',day:'Tue',t:[3,12],time:90,map:[['Frankfurt','attack'],['São Paulo','attack'],['Singapore','attack']],
+  news:'WaveTix servers report unusual activity overnight. Ticket drop still set for 10 AM.',gl:'Is that a little alert? Cute. I\'m downloading as fast as I can.',
+  job:['Security Analyst (SOC Analyst)','Reads logs and alerts all day and night and decides what\'s real and what\'s noise. A very common first job in cybersecurity.'],
+  brief:['Stop the download.','Glitch is stealing fan records right now. The counter starts climbing the moment you start the clock.',['Read the shift notes first. They tell you who is supposed to be online tonight.','Tap every line in the login log that looks like the attacker.','Hit Lock flagged accounts. Anything you flag gets locked out, so be careful.'],'Not everything weird is a hacker. Lock out the wrong person and it comes back to bite you.'],ask:'Why is it dangerous to lock out the CEO by mistake? Why is it dangerous to miss one bad line?'},
+ {ic:'hacker',role:'Ethical Hacker',day:'Tue',t:[4,30],time:100,map:[['Bucharest','trace','Fake login page'],['London','trace']],
+  news:'WaveTix confirms security incident, investigation underway.',gl:'You\'ll never figure out how I got in. Also, I left a few doors open.',
+  job:['Ethical Hacker (Penetration Tester)','Gets paid to break into systems, legally and with permission, so the holes get fixed before criminals find them.'],
+  brief:['Find out how they got in.','You have the emails m.reyes opened yesterday. One of them handed Glitch the password.',['Tap every red flag in the suspicious email. There are 5.','Answer one question: why was a stolen password enough to get in?','Submit your findings to the response team.'],"What you find here unlocks tools in the next stage. Miss it and your team can't fix it."],ask:'What\'s the difference between an ethical hacker and Glitch? (One word: permission.)'},
+ {ic:'ir',role:'Incident Response Lead',day:'Tue',t:[6,0],time:120,map:[['Frankfurt','attack','Hacker forum post'],['Tokyo','attack'],['Lagos','attack']],
+  news:'Hacker "Glitch" demands 50 bitcoin ransom from WaveTix. Deadline Friday.',gl:'Tick tock. Those fans really want their tickets, huh?',
+  job:['Incident Response Lead','Runs the response when something goes wrong: who does what, what gets shut off, and what can stay running. Lots of hard tradeoffs.'],
+  brief:['Build the battle plan.','Glitch wants a ransom and the ticket drop is in 4 hours. Your team has only 4 hours of work left.',['Pick the actions your team will take. Each one costs team hours.',"Decide if you'll delay the drop to buy more time.",'Hit Run the plan and see if Glitch gets back in.'],"You can't do everything. Choose what actually stops the attack."],ask:'You only had 4 hours. What did you have to leave out, and why?'},
+ {ic:'comms',role:'Communications',day:'Wed',t:[9,0],time:120,map:[['New York','ally',''],['Los Angeles','ally',''],['Chicago','ally',''],['Houston','ally',''],['Atlanta','ally',''],['Seattle','ally',''],['Denver','ally',''],['Phoenix','ally','']],
+  news:'"WaveTix got HACKED??" video passes 800,000 views.',gl:'Love that video. I might have helped it go viral.',
+  job:['Communications / Public Relations','Explains what happened to customers, reporters and employees, clearly and honestly, without making panic worse.'],
+  brief:['Tell the fans the truth.','A video about the hack is going viral and two million fans want answers.',['Pick one line for each part of the official post.','Watch your post build in the preview.','Hit Post it and see how fans react.'],"The number of stolen records depends on what happened earlier. Some lines sound good but aren't true."],ask:'Why do people get angrier when a company hides a breach than when it admits one?'},
+ {ic:'ciso',role:'CISO',day:'Fri',t:[8,0],time:100,map:[['Frankfurt','attack','Glitch?']],
+  news:'Glitch\'s ransom deadline is today. WaveTix CEO meets with security chief.',gl:'50 bitcoin and I promise to delete everything. Pinky swear.',
+  job:['CISO (Chief Information Security Officer)','The top security leader. Makes the big calls, talks to the CEO and board, and decides where the security money goes.'],
+  brief:['Make the big call.',"It's Friday. Glitch's deadline is today, and the CEO wants an answer.",['Decide whether to pay the ransom.',"Spend the board's $400K on whatever stops this from happening again.",'Hit Make the call.'],'Some of the spending options are traps. Think about how this whole thing started.'],ask:'If you were the CEO, what would you want your CISO to tell you?'}];
+
+/* stage 1: log review */
+function s1(){
+  leakRate=400;
+  $('task').innerHTML=`<p class="sit">Glitch is downloading fan records right now. Every second you spend costs fans their data. Read the login log, flag every line that's the attacker, then lock them out.</p>
+  <div class="note"><b>Shift notes:</b> CEO Dana Kim (d.kim) is on vacation in Cancún this week. The nightly backup runs at 3:10 AM. s.patel is on the night shift.</div>
+  <div class="do">Tap the attacker's lines to flag them</div>
+  <div class="lh"><span>Time</span><span>User</span><span>Location</span><span>Device</span><span>Action</span></div>
+  <div class="logs" id="logs">${LOGS.map((l,n)=>`<button class="lg" data-n="${n}"><span class="t">${l[0]}</span><span class="u">${l[1]}</span><span>${l[2]}</span><span>${l[3]}</span><span>${l[4]}</span></button>`).join('')}</div>
+  <div class="row"><button class="go" id="sub">Lock flagged accounts</button><span class="step" id="cnt" style="color:#5a4b62">0 flagged</span></div>`;
+  $('logs').addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b||done)return;b.classList.toggle('on');snd('click');$('cnt').textContent=$('logs').querySelectorAll('.on').length+' flagged'});
+  $('sub').addEventListener('click',()=>grade1());
+  return grade1;
+}
+function grade1(timeout){
+    if(done)return;
+  const on=[...$('logs').children].map(b=>b.classList.contains('on'));
+  leakRate=0;
+  [...$('logs').children].forEach((b,n)=>{b.disabled=true;const bad=LOGS[n][5];b.classList.add(bad&&on[n]?'r-good':bad?'r-miss':on[n]?'r-fp':'x')});
+  const caught=[1,3,5].filter(n=>on[n]).length,fps=LOGS.map((l,n)=>on[n]&&!l[5]?l[1]:null).filter(Boolean);
+  const why=[],fx={},carry=[];
+  if(timeout)why.push('Time ran out. Glitch kept downloading the whole time you were deciding.');
+  st.foothold=caught<3;
+  if(!on[5]){st.leaked+=30000;why.push('You missed the export line, so the download never got stopped. Another 30,000 records gone.')}
+  if(caught===3)why.push('You caught all three attacker lines: logins from three countries in 7 minutes, then a giant export.');
+  else if(caught>0)why.push(`You caught ${caught} of 3 attacker lines.`);
+  if(st.foothold)carry.push('Glitch still has a way in. That will matter later.');
+  if(fps.includes('d.kim')){st.ceoLocked=true;carry.push('You locked the CEO out on her vacation. She will remember this.');why.push('d.kim in Cancún was the CEO on vacation. The shift notes said so.')}
+  if(fps.includes('backup-bot')){st.backupOff=true;fx.budget=(fx.budget||0)-10;why.push('The backup-bot copy was the normal nightly backup. You shut it off, so last night\'s backup never finished.');carry.push('No fresh backup exists now.')}
+  const cow=fps.filter(f=>!['d.kim','backup-bot'].includes(f));
+  if(cow.length){fx.budget=(fx.budget||0)-5*cow.length;why.push(`${cow.join(', ')} ${cow.length>1?'were':'was'} just coworkers doing normal work. Now they're locked out and calling the help desk.`)}
+  const g=caught===3&&!fps.length?'best':(on[5]&&caught>=2)?'ok':'bad';
+  if(g==='best')drawArcs(STAGES[0].map,'blocked');else if(st.foothold)addArcs([['Sydney','attack']]);
+  const C={best:['who is up at 3am saving my tickets, give them a raise','respect to whoever was awake for that'],ok:['heard they stopped it but not fast enough','how many records is that now??'],bad:['they let it run ALL NIGHT?','not me changing every password I own rn']};
+  finish({g,why,fx,carry,c:C[g],gr:{best:'WHO LOCKED THE DOOR?? I was downloading that.',ok:'You got most of me. Most.',bad:'Thanks for the extra time. Very generous.'}[g],news:{best:'WaveTix security stops overnight intrusion within minutes.',ok:'WaveTix stops hacker, but thousands of records already gone.',bad:'Hacker roamed WaveTix systems for hours before being stopped.'}[g]});
+}
+/* stage 2: phishing email */
+function s2(){
+  leakRate=st.foothold?120:0;
+  $('task').innerHTML=`<p class="sit">You've got a copy of every email m.reyes opened yesterday. One of them is how Glitch got the password. Find the red flags, then figure out why one stolen password was enough.</p>
+  <div class="do">1. Tap everything suspicious in this email (there are 5)</div>
+  <div class="email" id="mail">
+    <div class="eh"><div><b>From:</b> <span class="spot" tabindex="0" data-f="sender">WaveTix Payroll &lt;payroll@wavetix-hr.co&gt;</span></div><div><b>To:</b> m.reyes@wavetix.com</div><div><b>Subject:</b> <span class="spot" tabindex="0" data-f="subj">URGENT!! Payroll update needed TODAY</span></div><div style="color:#5a4b62;font-size:14px"><span class="spot" tabindex="0" data-f="date">Monday, 4:47 PM</span></div></div>
+    <div class="eb"><p><span class="spot" tabindex="0" data-f="logo"><b style="color:#ff6b57">WaveTix</b> Human Resources</span></p>
+    <p><span class="spot" tabindex="0" data-f="greet">Dear Employee,</span></p>
+    <p>We updated our payroll system. Please confirm your login so your next paycheck is not delayed. <span class="spot" tabindex="0" data-f="threat">If you do not confirm within 2 hours, your pay will be held until next month.</span></p>
+    <p><span class="spot fakebtn" tabindex="0" data-f="link">Confirm my login</span> <span style="font-size:13px;color:#888">(link: wavetix-payroll-login.net)</span></p>
+    <p><span class="spot" tabindex="0" data-f="sign">Thanks,<br>The WaveTix HR Team</span></p></div>
+  </div>
+  <div class="found" id="found">Red flags found: 0 / 5</div>
+  <div class="do">2. The password was stolen. Why was that alone enough to get in?</div>
+  <div class="opts" id="why2">${['The firewall was turned off','Admin accounts had no two-step login (MFA)','The antivirus was out of date'].map((t,n)=>`<button class="opt" data-n="${n}"><span class="k">${n+1}</span><span>${t}</span></button>`).join('')}</div>
+  <div class="row"><button class="go" id="sub">Submit findings</button></div>`;
+  let hits=0,miss=0,pick=-1;
+  $('mail').addEventListener('click',e=>{const s=e.target.closest('.spot');if(!s||done||s.classList.contains('hit')||s.classList.contains('miss'))return;const f=FLAGS.find(x=>x[0]===s.dataset.f);if(f[1]){s.classList.add('hit');hits++;snd('best')}else{s.classList.add('miss');miss++;snd('bad')}$('found').textContent=`Red flags found: ${hits} / 5${miss?`   (false alarms: ${miss})`:''}`});
+  $('mail').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList.contains('spot')){e.preventDefault();e.stopPropagation();e.target.click()}});
+  $('why2').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||done)return;pick=+b.dataset.n;[...$('why2').children].forEach(x=>x.classList.toggle('sel',x===b));snd('click')});
+  const g2=timeout=>{
+    if(done)return;
+    leakRate=0;
+    document.querySelectorAll('#mail .spot').forEach(s=>{const f=FLAGS.find(x=>x[0]===s.dataset.f);if(f[1]&&!s.classList.contains('hit'))s.style.outline='2px dashed #d23d29'});
+    st.mfaKnown=pick===1;
+    [...$('why2').children].forEach((b,n)=>{b.disabled=true;if(n===1)b.classList.add('best');else if(n===pick)b.classList.add('bad')});
+    const why=[],carry=[],fx={};
+    if(timeout)why.push('Time ran out before you finished the investigation.');
+    why.push(`You found ${hits} of 5 red flags: the fake wavetix-hr.co sender, the panic subject, "Dear Employee", the threat about pay, and a link to a site that isn't WaveTix.`);
+    if(st.mfaKnown)why.push('And you found the real problem: admin accounts had no two-step login. With MFA, a stolen password alone would have been useless.');
+    else{why.push('You missed the real cause. Admin accounts had no two-step login (MFA), so a stolen password was all Glitch needed.');carry.push('Your team doesn\'t know about the MFA problem, so they can\'t fix it in the next stage.')}
+    if(st.mfaKnown)carry.push('Your team now knows to turn on MFA. That option unlocks next stage.');
+    const g=hits>=4&&st.mfaKnown?'best':(st.mfaKnown||hits>=4)?'ok':'bad';
+    if(g!=='best')fx.budget=-5;
+    finish({g,why,fx,carry,c:{best:['a fake payroll email?? thats it??','turning on two-step login on everything tonight'],ok:['so how did they get in??','they found the email but what about the rest'],bad:['still no idea how this happened lol','WaveTix investigating WaveTix']}[g],gr:{best:'Ok how did you find my payroll email. That was my best work.',ok:'Close. But not close enough.',bad:'You looked right at it and still missed it.'}[g],news:{best:'Source: WaveTix breach traced to fake "payroll" email and missing MFA.',ok:'WaveTix finds phishing email, cause still unclear.',bad:'WaveTix still can\'t explain how hackers got in.'}[g]});
+  };
+  $('sub').addEventListener('click',()=>g2(false));
+  return g2;
+}
+/* stage 3: response plan */
+function s3(){
+  leakRate=st.foothold?120:0;
+  const sel=new Set();
+  $('task').innerHTML=`<p class="sit">Glitch posted on a hacker forum: "I have WaveTix. Pay 50 bitcoin by Friday or the data goes public." The ticket drop is in 4 hours and your team only has 4 hours of work left before it. Build the plan.</p>
+  ${st.foothold?'<div class="note"><b>Warning:</b> earlier, not every attacker login got shut down. Glitch may still be inside right now.</div>':''}
+  <div class="plan" id="plan">${PLAN.map(p=>{const lock=p[0]==='mfa'&&!st.mfaKnown;return `<button class="pc${lock?' lock':''}" data-k="${p[0]}"><b>${lock?'??? Unknown fix':p[1]}</b><small>${lock?'Your investigation never found how they got in.':p[2]}</small><span class="cost">${lock?'Locked':p[3]?p[3]+' team hour'+(p[3]>1?'s':''):'0 hours'}</span></button>`}).join('')}</div>
+  <div class="hours"><span>Team hours used</span><b id="hrs">0 / 4</b><div class="hbar"><i id="hb" style="width:0"></i></div></div>
+  <div class="row"><button class="go" id="sub">Run the plan</button></div>`;
+  const cap=()=>sel.has('shut')?99:sel.has('delay')?28:4,used=()=>PLAN.filter(p=>sel.has(p[0])).reduce((a,p)=>a+p[3],0);
+  const draw=()=>{const c=cap();$('hrs').textContent=c>=99?`${used()} / no limit`:`${used()} / ${c}`;$('hb').style.width=Math.min(100,used()/Math.min(c,8)*100)+'%';[...$('plan').children].forEach(b=>b.classList.toggle('on',sel.has(b.dataset.k)))};
+  $('plan').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||done||b.classList.contains('lock'))return;const k=b.dataset.k;
+    if(sel.has(k)){sel.delete(k);if((k==='delay'||k==='shut')&&used()>cap()){for(const p of [...PLAN].reverse())if(sel.has(p[0])&&p[3]&&used()>cap())sel.delete(p[0])}}
+    else{sel.add(k);if(k==='delay')sel.delete('shut');if(k==='shut')sel.delete('delay');if(used()>cap()){sel.delete(k);b.classList.remove('over');void b.offsetWidth;b.classList.add('over');snd('bad');return}}
+    snd('click');draw()});
+  const g3=timeout=>{
+    if(done)return;
+    leakRate=0;[...$('plan').children].forEach(b=>b.disabled=true);
+    const has=k=>sel.has(k),why=[],carry=[],fx={};
+    if(timeout)why.push('Time ran out. The plan ran with whatever was on the board.');
+    st.delayed=has('delay');st.shutdown=has('shut');
+    const secured=has('reset')&&has('mfa')&&(has('kick')||!st.foothold);
+    st.secured=secured;
+    if(st.delayed){fx.budget=-15;fx.trust=-5}
+    if(st.shutdown){fx.budget=-35;fx.trust=-15}
+    if(has('scan'))fx.budget=(fx.budget||0)-5;
+    if(secured){why.push('Locked down. The stolen password is dead, MFA blocks the next stolen one, and nobody sketchy is still logged in.');if(has('kick'))st.foothold=false}
+    else{
+      const miss=[];if(!has('reset'))miss.push('the stolen password still worked');if(!has('mfa'))miss.push(st.mfaKnown?'you skipped MFA, so Glitch just phished another employee':'nobody knew to turn on MFA, so Glitch just phished another employee');if(st.foothold&&!has('kick'))miss.push('Glitch was still logged in from earlier');
+      const extra=st.delayed||st.shutdown?25000:80000;st.leaked+=extra;
+      why.push(`Glitch got back in: ${miss.join(', and ')}. ${st.delayed||st.shutdown?'At least the drop wasn\'t live.':'He came back during the ticket drop, when everyone was distracted.'} Another ${fmt(extra)} records gone.`);
+      carry.push('This breach is now bigger, and your comms team has to explain that.');
+      addArcs([['Mexico City','attack'],['Toronto','attack']]);
+    }
+    if(st.shutdown)why.push('A full week offline cost a fortune, and fans started buying from scalpers.');
+    if(st.delayed)why.push('Delaying a day annoyed fans but gave your team room to work.');
+    if(has('scan'))why.push('The website scan used 3 hours and found old bugs, but it wasn\'t how Glitch got in.');
+    const g=secured&&!st.shutdown?'best':(secured||st.shutdown||st.delayed)?'ok':'bad';
+    if(secured)$('arcs').setAttribute('class','blocked');
+    finish({g,why,fx,carry,c:{best:['ok they actually fixed it, respect','see yall at the drop'],ok:['a WEEK?? scalpers want $900 now','annoyed but at least my info is safe?'],bad:['got my tickets AND a scam text in the same minute','they really said the show must go on huh']}[g],gr:{best:'MFA on everything?? That\'s just rude.',ok:'You slowed me down. Didn\'t stop me.',bad:'Perfect, everyone\'s busy. I\'ll let myself back in.'}[g],news:{best:'WaveTix locks down systems, ticket drop goes ahead safely.',ok:st.shutdown?'WaveTix goes dark for a week. Scalper prices triple.':'WaveTix delays drop, but questions remain.',bad:'Hacker strikes again during WaveTix ticket drop.'}[g]});
+  };
+  $('sub').addEventListener('click',()=>g3(false));
+  return g3;
+}
+/* stage 4: build the post */
+function s4(){
+  const N=fmt(Math.round(st.leaked/1000)*1000);
+  const SL=[
+   ['What happened',[['Someone broke into a WaveTix employee account using a fake email.',2],['We recently experienced a cybersecurity incident.',1],['WaveTix was hit by a highly advanced attack no company could have stopped.',0]]],
+   ['What was taken',[[`Names, emails and phone numbers for about ${N} fans were copied. No payment cards.`,2],['A small number of accounts may have been affected.',1],['No fan data was taken.',0]]],
+   ['What we\'re doing',st.secured?[['We locked the attacker out and turned on two-step login for every employee.',2],['We take your security very seriously.',1],['We hired more security staff last year.',0]]:[['We\'re still working to lock the attacker out and will update you daily.',2],['We take your security very seriously.',1],['Everything is 100% secure now.',0]]],
+   ['What fans should do',[['Watch for texts pretending to be WaveTix. We will never ask for your password.',2],['Please stay tuned for updates.',1],['No action is needed.',0]]]];
+  SL.forEach(s=>s[1].sort(()=>Math.random()-.5));
+  const pick=SL.map(()=>-1);
+  $('task').innerHTML=`<p class="sit">A TikTok saying "WaveTix got HACKED??" has 800,000 views. The real number is <b>${N}</b> fans affected${st.secured?'':', and the attacker is still not fully locked out'}. Build the official post, one line at a time.</p>
+  <div class="slots" id="slots">${SL.map((s,n)=>`<div class="slot"><h4>${n+1}. ${s[0]}</h4><div class="slotopts">${s[1].map((o,j)=>`<button class="slotopt" data-s="${n}" data-j="${j}">${esc(o[0])}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="post"><div class="ph"><i>W</i>@WaveTix</div><p id="post" class="empty">Your post will appear here.</p></div>
+  <div class="row"><button class="go" id="sub">Post it</button></div>`;
+  const draw=()=>{const t=pick.map((j,n)=>j<0?'':SL[n][1][j][0]).filter(Boolean);if(st.delayed&&t.length)t.push('The ticket drop moves to Thursday.');$('post').textContent=t.length?t.join(' '):'Your post will appear here.';$('post').classList.toggle('empty',!t.length)};
+  $('slots').addEventListener('click',e=>{const b=e.target.closest('.slotopt');if(!b||done)return;pick[+b.dataset.s]=+b.dataset.j;[...b.parentElement.children].forEach(x=>x.classList.toggle('on',x===b));snd('click');draw()});
+  const g4=timeout=>{
+    if(done)return;
+    [...document.querySelectorAll('.slotopt')].forEach(b=>{b.disabled=true;const sc=SL[+b.dataset.s][1][+b.dataset.j][1];if(b.classList.contains('on'))b.style.borderColor=sc===2?'var(--teal)':sc===1?'var(--sun)':'var(--coral)'});
+    const score=pick.reduce((a,j,n)=>a+(j<0?0:SL[n][1][j][1]),0),lies=pick.filter((j,n)=>j>=0&&SL[n][1][j][1]===0).length,blank=pick.filter(j=>j<0).length;
+    const why=[],fx={},carry=[];
+    if(timeout||blank)why.push(blank?`${blank} part${blank>1?'s':''} of the post never got written. Fans noticed what was missing.`:'Time ran out.');
+    why.push(`Your post scored ${score} out of 8 for honesty and usefulness.`);
+    if(lies)why.push(`It had ${lies} line${lies>1?'s':''} that weren't true. When the truth came out, that became the story.`);
+    if(score>=7)why.push('Honest, specific, and it tells fans what to watch for. People forgive a breach faster than a cover-up.');
+    why.push('Real-world note: Florida law gives companies a deadline to tell people their data was taken, so hiding it isn\'t really an option.');
+    const g=score>=7?'best':score>=4&&!lies?'ok':'bad';
+    fx.trust={best:10,ok:-10,bad:-30}[g];
+    if(st.leaked>150000){fx.trust-=10;carry.push(`The breach grew to ${fmt(st.leaked)} records. Even a great post can't fully fix that.`)}
+    finish({g,why,fx,carry,c:{best:['ok this is actually how you do it','just got a fake WaveTix text and knew it was fake because of this post'],ok:['so is my info stolen or not??','"we take your security seriously" is not an answer'],bad:['they said NO data was taken and now its on the dark web???','this is the "this is fine" dog meme in real life']}[g],gr:{best:'Ugh. Now nobody\'s falling for my fake WaveTix texts.',ok:'"Seriously." Lol. Nobody believes that.',bad:'Hahaha you lied and I have the receipts.'}[g],news:{best:'WaveTix praised for clear, honest breach update.',ok:'WaveTix statement leaves fans with more questions.',bad:'WaveTix caught downplaying breach. Fans furious.'}[g]});
+  };
+  $('sub').addEventListener('click',()=>g4(false));
+  return g4;
+}
+/* stage 5: ransom + budget */
+function s5(){
+  let ran=-1;const buy=new Set();
+  const ceo=st.ceoLocked?'You locked me out of my own account on my vacation. We\'ll talk about that later. Right now: do we pay Glitch?':'Glitch\'s deadline is today. Straight answer: do we pay?';
+  $('task').innerHTML=`<div class="ceo"><i>DK</i><div><b>Dana Kim, CEO:</b> ${ceo}</div></div>
+  <div class="do">1. The ransom</div>
+  <div class="opts" id="ran">${['Pay the 50 bitcoin quietly so this goes away','Don\'t pay. Work with the FBI and keep fans informed','Hack Glitch back and delete the data from his servers'].map((t,n)=>`<button class="opt" data-n="${n}"><span class="k">${n+1}</span><span>${t}</span></button>`).join('')}</div>
+  <div class="do">2. The board gives you $400K to stop this from happening again. Spend it.</div>
+  <div class="plan" id="buy">${BUY.map(b=>`<button class="pc" data-k="${b[0]}"><b>${b[1]}${b[0]==='mfa'&&st.secured?' (upgrade)':''}</b><small>${b[2]}</small><span class="cost">$${b[3]}K</span></button>`).join('')}</div>
+  <div class="hours"><span>Budget spent</span><b id="spent">$0K / $400K</b><div class="hbar"><i id="sb" style="width:0"></i></div></div>
+  <div class="row"><button class="go" id="sub">Make the call</button></div>`;
+  const spent=()=>BUY.filter(b=>buy.has(b[0])).reduce((a,b)=>a+b[3],0);
+  const draw=()=>{$('spent').textContent=`$${spent()}K / $400K`;$('sb').style.width=spent()/4+'%';[...$('buy').children].forEach(b=>b.classList.toggle('on',buy.has(b.dataset.k)))};
+  $('ran').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b||done)return;ran=+b.dataset.n;[...$('ran').children].forEach(x=>x.classList.toggle('sel',x===b));snd('click')});
+  $('buy').addEventListener('click',e=>{const b=e.target.closest('.pc');if(!b||done)return;const k=b.dataset.k;if(buy.has(k))buy.delete(k);else{buy.add(k);if(spent()>400){buy.delete(k);b.classList.remove('over');void b.offsetWidth;b.classList.add('over');snd('bad');return}}snd('click');draw()});
+  const g5=timeout=>{
+    if(done)return;
+    [...$('ran').children,...$('buy').children].forEach(b=>b.disabled=true);
+    const why=[],fx={},carry=[];
+    if(timeout&&ran<0)why.push('Time ran out and nobody made the call. Glitch posted the data while the CEO waited.');
+    if(ran===0){st.paid=true;fx.budget=-40;fx.trust=-15;why.push('You paid. Two weeks later the data showed up for sale anyway. Criminals don\'t keep promises, and the FBI advises against paying because it funds the next attack.')}
+    if(ran===1){fx.trust=5;why.push('You didn\'t pay. Glitch posted some data, but fans already knew and had changed passwords.');addArcs([['Washington DC','ally','FBI']])}
+    if(ran===2){fx.trust=-25;fx.budget=-20;why.push('Hacking back is illegal, even against a criminal. Now WaveTix has lawyers calling, and Glitch had copies anyway.')}
+    if(ran<0){fx.trust=-15}
+    const has=k=>buy.has(k);
+    if(has('hackback'))why.push('Hiring hackers to attack Glitch is still illegal. The board pulled that money back.');
+    if(has('office'))why.push('A smoothie bar won\'t stop the next phishing email. The board was not impressed.');
+    const fixes=['mfa','train','soc','backup'].filter(has);
+    if(fixes.length)why.push(`Good spending: ${fixes.map(k=>BUY.find(b=>b[0]===k)[1].toLowerCase()).join(', ')}.`);
+    if(!has('train'))why.push('You skipped phishing training, and a fake email is exactly how this started.');
+    if(st.backupOff&&!has('backup'))why.push('Remember the backup you shut off on night one? You still don\'t have better backups.');
+    const smart=ran===1&&has('train')&&(has('mfa')||st.secured)&&!has('hackback')&&!has('office');
+    const g=smart?'best':ran===1&&!has('hackback')?'ok':'bad';
+    finish({g,why,fx,carry,c:{best:['WaveTix really handled this right','see you all at Sunset Fest'],ok:['they didnt pay at least','smoothie bar budget is wild though'],bad:['they PAID and it still leaked??','imagine trusting a guy named Glitch']}[g],gr:{best:'The FBI?? Ok ok I\'m logging off. This was not fun.',ok:'You didn\'t pay. Fine. I\'ll try your competitor.',bad:ran===0?'Pleasure doing business. Also, I lied about deleting it.':'Love the chaos. Same time next week?'}[g],news:{best:'WaveTix refuses ransom, works with FBI, invests in security. Sunset Fest is a go.',ok:'WaveTix refuses ransom. Board questions spending plan.',bad:ran===0?'WaveTix data for sale online despite ransom payment.':'WaveTix under fire after messy ransom response.'}[g]});
+  };
+  $('sub').addEventListener('click',()=>g5(false));
+  return g5;
+}
+const RUN=[s1,s2,s3,s4,s5];
+
+/* ---------- flow ---------- */
+function show(){
+  const s=STAGES[i];done=false;
+  $('badge').innerHTML=IC[s.ic];$('stepn').textContent=`Stage ${i+1} of 5`;$('prog').textContent=`Stage ${i+1} of 5`;$('role').textContent=s.role;
+  $('res').classList.remove('on');$('next').textContent=i===4?'See the incident report':'Hand off to the next role';
+  clockDay=s.day;setClock(s.day,s.t[0],s.t[1]);drawArcs(s.map);ticker(s.news);say(s.gl,'smug');
+  if(i===0||i===2){flash('alarm');snd('alarm')}else snd('whoosh');
+  setPause(false);briefing=true;stopTimer();tLeft=tMax=s.time;drawTimer();
+  const b=s.brief;
+  $('task').innerHTML=`<div class="brief"><div class="kick">Up next: ${s.role}</div><h2>${esc(b[0])}</h2>
+  <div class="bmeta"><span>${Math.floor(s.time/60)}:${String(s.time%60).padStart(2,'0')} on the clock</span><span>${s.day} ${(s.t[0]+11)%12+1}:${String(s.t[1]).padStart(2,'0')} ${s.t[0]<12?'AM':'PM'}</span></div>
+  <p class="sit">${esc(b[1])}</p><ol class="bsteps">${b[2].map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+  <div class="bwatch"><b>Heads up:</b> ${esc(b[3])}</div>
+  <div class="row"><button class="go" id="startStage">Start the clock</button></div></div>`;
+  $('startStage').addEventListener('click',begin);
+  setTimeout(()=>$('startStage')&&$('startStage').focus({preventScroll:true}),100);
+}
+function begin(){
+  if(!briefing)return;briefing=false;snd('alarm');
+  const grader=RUN[i]();drawStolen();
+  startTimer(STAGES[i].time,grader);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function finish(o){
+  if(done)return;done=true;stopTimer();leakRate=0;drawStolen();
+  const s=STAGES[i];st.log.push([s.role,o.g]);
+  for(const k in o.fx){if(o.fx[k])st[k]=Math.max(0,Math.min(100,st[k]+o.fx[k]))}
+  meters(o.fx);
+  $('verdict').textContent=VERD[o.g];$('verdict').className='verdict v-'+o.g;
+  $('why').innerHTML=o.why.map(t=>`<p>${esc(t)}</p>`).join('')+(o.carry&&o.carry.length?`<div class="carry"><b>Carries forward:</b> ${esc(o.carry.join(' '))}</div>`:'');
+  const names={trust:'Fan trust',budget:'Budget'};
+  $('fx').innerHTML=Object.entries(o.fx).filter(([,v])=>v).map(([k,v])=>`<span class="${v>0?'up':'dn'}">${names[k]} ${v>0?'+':''}${v}</span>`).join('')+`<span class="dn">Records stolen: ${fmt(st.leaked)}</span>`;
+  $('cms').innerHTML=o.c.map((c,j)=>{const u=U[(i*2+j)%U.length];return `<div class="cm" style="animation-delay:${.3+j*.5}s"><div class="pf" style="background:${u[1]}">${u[0][0].toUpperCase()}</div><div><b>@${u[0]}</b><span>${esc(c)}</span></div></div>`}).join('');
+  $('job').innerHTML=`<b>Real job: ${s.job[0]}</b>${s.job[1]}`;$('ask').innerHTML=`<b>Ask the room:</b> ${s.ask}`;
+  $('res').classList.add('on');
+  flash(o.g==='ok'?'':o.g);snd(o.g);say(o.gr,MOOD[o.g]);ticker(o.news);
+  setTimeout(()=>{$('next').focus({preventScroll:true});$('res').scrollIntoView({behavior:'smooth',block:'start'})},200);
+}
+function next(){i++;if(i<5){show();window.scrollTo({top:0,behavior:'smooth'})}else end()}
+function end(){
+  stopTimer();leakRate=0;
+  $('play').classList.add('hide');$('end').classList.remove('hide');$('prog').textContent='Case closed';
+  const b=st.log.filter(l=>l[1]==='best').length,big=st.leaked>150000;
+  const r=b===5&&!big?['Hire this CISO.','Perfect week. Glitch is updating his resume.','mad']:b>=3?['Solid security team.','A few bumps, but WaveTix survived and fans still trust you.','nervous']:b>=1?['Rough week.','WaveTix is still standing, barely. Glitch is telling everyone about you.','laugh']:['Glitch wins.','Glitch bought a jet ski with this one. Run it back.','laugh'];
+  $('rank').textContent=r[0];$('rank').style.color=b>=3?'#0d8378':'#d23d29';
+  $('rankTxt').textContent=`${r[1]} Strong stages: ${b} of 5.`;
+  $('report').innerHTML=`<div><small>Fan records stolen</small><b>${fmt(st.leaked)}</b></div><div><small>Fan trust left</small><b>${Math.round(st.trust)}%</b></div><div><small>Budget left</small><b>${Math.round(st.budget)}%</b></div>`;
+  $('tl').innerHTML=st.log.map(([role,g])=>`<div><span class="dot" style="background:${COL[g]}"></span><span><b>${role}:</b> ${VERD[g]}</span></div>`).join('');
+  say(b>=3?'Fine. You win this time. I\'ll be back.':'GG. Same time next week?',r[2]);
+  ticker(b>=3?'Sunset Fest sells out. WaveTix security team called "the real headliners".':'WaveTix breach becomes the biggest story in Miami. Glitch still at large.');
+  snd(b>=3?'best':'bad');flash(b>=3?'best':'bad');
+  votes=STAGES.map(()=>0);drawVotes();window.scrollTo({top:0,behavior:'smooth'});
+}
+function drawVotes(){$('vote').innerHTML=STAGES.map((s,n)=>`<button data-v="${n}"><span>${s.role}</span><b>${votes[n]}</b></button>`).join('')}
+function start(){st=fresh();i=0;meters();$('intro').classList.add('hide');$('end').classList.add('hide');$('play').classList.remove('hide');show();window.scrollTo(0,0)}
+function openQR(){
+  $('qrModal').classList.remove('hide');$('qrUrl').textContent=SHARE_URL;
+  if(!$('qr').hasChildNodes()){if(window.QRCode)new QRCode($('qr'),{text:SHARE_URL,width:240,height:240,colorDark:'#1d1621',colorLight:'#ffffff'});else $('qr').textContent='QR code could not load. Share the link below.'}
+}
+const setMute=v=>{muted=v;$('mute').textContent=muted?'Sound off':'Sound on'};
+/* ---------- init ---------- */
+st=fresh();i=0;
+$('cast').innerHTML=STAGES.map(s=>`<div>${IC[s.ic]}${s.role}</div>`).join('');
+meters();baseMap();drawArcs([['Frankfurt','attack','???']]);setClock('Tue',3,11);drawStolen();
+face('smug');$('gmsg').textContent='lol good luck. I\'ve been inside your network for an hour already.';
+$('begin').addEventListener('click',start);$('again').addEventListener('click',start);$('next').addEventListener('click',next);
+$('mute').addEventListener('click',()=>setMute(!muted));$('pause').addEventListener('click',()=>{if(!briefing)setPause(!paused)});
+$('phones').addEventListener('click',openQR);$('phones2').addEventListener('click',openQR);$('qrClose').addEventListener('click',()=>$('qrModal').classList.add('hide'));
+$('vote').addEventListener('click',e=>{const b=e.target.closest('button');if(b){votes[+b.dataset.v]++;drawVotes();snd('click')}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')$('qrModal').classList.add('hide');
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='m'||e.key==='M'){setMute(!muted);return}
+  if((e.key==='p'||e.key==='P')&&!$('play').classList.contains('hide')&&!done&&!briefing){setPause(!paused);return}
+  if(briefing&&e.key==='Enter'&&e.target.tagName!=='BUTTON'){e.preventDefault();begin();return}
+  if(done&&e.key==='Enter'&&e.target.tagName!=='BUTTON'&&!$('play').classList.contains('hide')){e.preventDefault();next()}
+});
+}
+</script>
+</body>
+</html>
